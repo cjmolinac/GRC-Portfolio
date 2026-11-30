@@ -2,7 +2,9 @@
 
 Format adapted from the agent-identity concept in the CertiProf AI Agent Manager (AIAM) study guide. Field names and numbering are my own structure, not a verbatim template.
 
-Sheet version 1.1 · Last review 2026-11-30 · Next review 2027-02-28
+Sheet version 1.2 · Last review 2026-11-30 · Next review 2027-02-28
+
+**Status: under review since 2026-11-30.** The reproducibility test (see [validation plan v1.1](03-validation-plan.md)) met a suspension criterion of field 14: the verdict differed between repeated runs of the same case in 2 of 3 cases. The tool stays online as a portfolio demonstration, with its existing limits (no confidential or regulated data; every output labelled as an AI-generated draft that requires review). Its verdict is not to be read as definitive. The review ends when the cause is understood and the test has been repeated; the outcome will be recorded here and in the plan.
 
 | # | Field | Value |
 |---|---|---|
@@ -19,8 +21,8 @@ Sheet version 1.1 · Last review 2026-11-30 · Next review 2027-02-28
 | 11 | Prohibited uses | Final audit opinion; legal advice; classifying a system's EU AI Act risk tier; use on confidential client evidence |
 | 12 | Human oversight | Every output is labelled "AI-generated draft — requires review by a qualified professional". Verdict is derived from the score in code; contradictions are surfaced. The human reads the output **before** it has any effect |
 | 13 | Escalation | Model unavailable, unparseable output or verdict/score contradiction → shown on screen; the user decides. Fallback to another model is disclosed in the report. No automatic escalation exists: the human is the escalation path. Output has no downstream recipient |
-| 14 | Suspension criteria | Output rendered as active content; evidence of data leaving to any host other than Groq; a different verdict across repeated runs of the same case (the criterion is fixed before the reproducibility test is run; the score range is reported, not judged; test not yet run) |
-| 15 | Review | Quarterly; on any change listed below; and a scheduled run on a fixed set of cases, to be defined in the validation plan (in development) |
+| 14 | Suspension criteria | Output rendered as active content; evidence of data leaving to any host other than Groq; a different verdict across repeated runs of the same case (the criterion was fixed before the reproducibility test was run; the score range is reported, not judged). **Met on 2026-11-30** in cases 02 and 03 (validation plan v1.1); status: under review |
+| 15 | Review | Quarterly; on any change listed below; and a scheduled run on a fixed set of cases, to be defined in the validation plan (see [validation plan](03-validation-plan.md); the drift criterion is not yet defined) |
 
 ## Change triggers — what forces a re-review of this sheet
 
@@ -40,3 +42,4 @@ The owner of a queue that receives the agent's output is not the owner of the ag
 |---|---|---|---|
 | 2026-11-19 | 1.0 | First publication | — |
 | 2026-11-30 | 1.1 | Removed `llama-3.3-70b-versatile` from the model list (fields 2 and 6); app v1.1 → v1.2; field 14: suspension criterion restated as a different verdict across repeated runs of the same case, with no numeric range threshold; field 15 now includes a scheduled run | Model list change. The provider's deprecation page lists a shutdown date of 2026-08-16 for that identifier (free and developer tiers); it was listed in sheet 1.0 and identified after publication. Replacement models were not added: a new model needs its own testing first. Field 14: the pass criterion is fixed before the test runs, not derived from its results |
+| 2026-11-30 | 1.2 | Status set to under review; field 14 records that the criterion was met; field 15 points to the validation plan | Reproducibility test, 2026-11-30: different verdicts across runs in cases 02 and 03 |
