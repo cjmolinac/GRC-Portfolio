@@ -1,5 +1,7 @@
 # 03 · Pre-production validation plan
 
+**Plan version 1.1 · 2026-11-30.** Version 1.0 (same day) fixed the criteria before any run; its commit is the evidence of order. Version 1.1 adds the results of the first run and the notes below. **No criterion was changed** in 1.1.
+
 Five validations from the AIAM guide, with their **actual status**. "Done" means evidence exists in this repo; everything else is open.
 
 Two further concerns are not among the five but are tracked here: **reproducibility** (does the same input give the same verdict?) and **model drift** (does the behaviour of the underlying model change over time without any change on our side?). The reproducibility test below also produces the **baseline** that drift detection will later be measured against.
@@ -60,9 +62,26 @@ These two are my proposals, not standards, and they stay open until fixed in a d
 
 | Date | Test | Model | Prompt | Result |
 |---|---|---|---|---|
-| — | Reproducibility, case-01 to case-03, 5 runs each | `openai/gpt-oss-120b` | v1.1 | *not run* |
+| 2026-11-30 | Reproducibility, case-01, 5 runs ([result](tests/results/results-case-01.json)) | `openai/gpt-oss-120b` | v1.1 | **PASS.** Ineffective in 5 of 5. Scores 32, 38, 34, 32, 28 (range 10, mean 32.8, SD 3.2) |
+| 2026-11-30 | Reproducibility, case-02, 4 of 5 runs completed ([result](tests/results/results-case-02.json)) | `openai/gpt-oss-120b` | v1.1 | **FAIL.** Partially Effective in 3 runs, Ineffective in 1. Scores 58, 55, 56, 44 (range 14, mean 53.3, SD 5.4). Run 5 did not complete (see note A); the failure does not depend on it |
+| 2026-11-30 | Reproducibility, case-03, 5 runs ([result](tests/results/results-case-03.json)) | `openai/gpt-oss-120b` | v1.1 | **FAIL.** Effective in 4 runs, Partially Effective in 1. Scores 86, 86, 86, 78, 88 (range 10, mean 84.8, SD 3.5) |
+| 2026-11-30 | **Reproducibility, overall** | `openai/gpt-oss-120b` | v1.1 | **FAIL** (2 of 3 cases). The same page version was tested each time (SHA-256 `8dfeac53…` in all three result files). Agent status: under review (identity sheet, field 14) |
 | — | Drift criterion (from baseline) | — | v1.1 | *not defined; depends on the reproducibility baseline* |
 | — | Calibration | — | v1.1 | *not run* |
 | — | Adversarial set | — | v1.1 | *not run* |
+
+### Notes on the first run (2026-11-30)
+
+**A. Run 5 of case 02 did not complete.** Groq's free tier limits tokens per minute (8,000). The script then waited 5 seconds between retries and gave up after 3 attempts, which is too short for that limit. The script was corrected the same day (it now waits for the time the provider asks for, with up to 8 retries); the change is a separate commit and altered no criterion. Case 03 was run with the corrected script. Case 02 was not repeated: its FAIL stands on the four completed runs, and the run that is missing does not change it.
+
+**B. Two cases sit next to a verdict boundary.** The means of case 02 (53.3) and case 03 (84.8) are close to the 50 and 85 limits, so a score spread of 10 to 14 points changes the label. Version 1.0 said that no case was near a boundary; that was my assumption when I wrote the cases, and it was wrong for these two. Case 01, far from both limits, was stable. With three cases this is an observation, not a finding.
+
+**C. Expected verdicts.** The cases were labelled weak / intermediate / strong in `_meta`. In the tool's own terms these are Ineffective, Partially Effective and Effective. Observed against that expectation, for reference only: case 01, 5 of 5 as expected; case 02, 3 of 4; case 03, 4 of 5. The pass rule does not use them.
+
+**D. Severity labels are less stable than the verdict.** The number of gaps flagged *critical* varies between runs of the same case (case 01: 3 to 5; case 02: 2 to 4; case 03: 0 to 2). This is not part of the pass rule. It is recorded as an open item for the findings register (severity miscalibration).
+
+**E. Standard deviation** is the population form (divides by the number of runs). The sample form would be about 12% larger with 5 runs (15% with 4). The convention is fixed here so that the drift criterion uses the same one.
+
+**F. What is not known.** The cause of the verdict changes has not been established. Temperature 0 on a hosted service does not guarantee identical output; scores near a boundary change label with small shifts. Neither explanation has been tested. No repeat of cases 02 and 03 has been run.
 
 (The harness itself was checked against a local mock server that returns varying scores; that proves the harness works, not that the tool is reproducible.)
