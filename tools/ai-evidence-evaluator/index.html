@@ -287,7 +287,9 @@
   .field {
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     gap: 6px;
+    min-width: 0;
   }
 
   .field label {
@@ -302,6 +304,8 @@
 
   .field select,
   .field textarea {
+    width: 100%;
+    min-width: 0;
     font-family: 'Libre Baskerville', serif;
     font-size: 14px;
     color: var(--ink);
@@ -1130,7 +1134,7 @@
 
 <header class="site-header">
   <div class="header-inner">
-    <p class="header-eyebrow">Carlos J. Molina · GRC Portfolio · v1.1</p>
+    <p class="header-eyebrow">Carlos J. Molina · GRC Portfolio · v1.2</p>
     <h1 class="header-title">GRC AI Evidence Evaluator</h1>
     <p class="header-sub">Evaluates whether submitted evidence would survive scrutiny from an external auditor, regulator, or legal proceeding — across traditional GRC controls and AI governance frameworks.</p>
     <div class="header-badges">
