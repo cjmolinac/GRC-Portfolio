@@ -57,7 +57,7 @@ async function once() {
     body: JSON.stringify({ model, max_tokens: 2500, temperature: 0.0,
       messages: [{ role: 'system', content: t.systemPrompt }, { role: 'user', content: t.userPrompt }] })
   });
-  if (!r.ok) { const e = new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200)); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200)); e.status = r.status; e.retryAfterHeader = r.headers.get('retry-after'); throw e; }
   const d = await r.json();
   let res;
   try { res = t.normalizeResult(t.safeParseJSON(d.choices?.[0]?.message?.content || '')); }
@@ -69,20 +69,39 @@ async function once() {
 // Pre-registered handling of runs that do not complete (see 03-validation-plan.md):
 // network/rate-limit errors (429, 503) are retried; an unparseable response is an invalid run and is repeated;
 // invalid attempts are counted and reported. Any other error ends that run without a result.
-const MAX_ATTEMPTS = 3, WAIT_MS = 5000;
+const MAX_ATTEMPTS = 3;            // invalid (unparseable) responses: repeated up to this many times
+const MAX_RATE_RETRIES = 8;       // 429/503: retried up to this many times per run
+const FALLBACK_WAIT_MS = 30000;   // used when the provider does not say how long to wait
+// How long to wait after a 429/503: the provider's own hint (Retry-After header, or "try again in 2.5s" in the
+// message) plus a margin, capped at 65 s; otherwise a fixed fallback. Waiting does not change the request.
+function waitFor(e) {
+  let ms = 0;
+  const h = parseFloat(e.retryAfterHeader);
+  if (!isNaN(h)) ms = h * 1000;
+  else {
+    const m = /try again in\s+(?:(\d+)m)?\s*([\d.]+)(ms|s)/i.exec(e.message || '');
+    if (m) ms = ((m[1] ? +m[1] * 60 : 0) + (m[3].toLowerCase() === 'ms' ? +m[2] / 1000 : +m[2])) * 1000;
+  }
+  return ms > 0 ? Math.min(ms + 1000, 65000) : FALLBACK_WAIT_MS;
+}
 let invalidAttempts = 0, retriedAttempts = 0;
 async function onceWithRetry() {
-  let lastErr;
-  for (let a = 1; a <= MAX_ATTEMPTS; a++) {
+  let lastErr, invalidHere = 0, rateHere = 0;
+  for (;;) {
     try { return await once(); }
     catch (e) {
       lastErr = e;
-      if (e.unparseable) { invalidAttempts++; continue; }
-      if (e.status === 429 || e.status === 503) { retriedAttempts++; await new Promise(r => setTimeout(r, WAIT_MS)); continue; }
+      if (e.unparseable) { invalidAttempts++; if (++invalidHere >= MAX_ATTEMPTS) throw lastErr; continue; }
+      if (e.status === 429 || e.status === 503) {
+        retriedAttempts++;
+        if (++rateHere > MAX_RATE_RETRIES) throw lastErr;
+        const w = waitFor(e);
+        console.log(`  (HTTP ${e.status}, waiting ${Math.round(w / 1000)} s before retrying; retry ${rateHere}/${MAX_RATE_RETRIES})`);
+        await new Promise(r => setTimeout(r, w)); continue;
+      }
       throw e;
     }
   }
-  throw lastErr;
 }
 
 const out = [];
