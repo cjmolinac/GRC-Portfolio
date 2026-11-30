@@ -10,10 +10,10 @@ A dossier built piece by piece, applying the role defined in CertiProf's **AI Ag
 |---|---|---|---|
 | 1 | [Identity sheet](01-agent-identity-sheet.md) | What the agent is, who owns it, what it can touch, when it is switched off | **Published** |
 | 2 | Job description and operating procedure | What it may do, and the steps for the person using it | In development |
-| 3 | Validation plan | Five pre-production tests, with their real status | In development |
+| 3 | [Validation plan](03-validation-plan.md) | Five pre-production tests with their real status, and the pre-registered criteria for the reproducibility test | **Published** (criteria fixed; no test results yet) |
 | 4 | Register entry | The line in a central inventory of agents | In development |
 | 5 | Control mapping | ISO/IEC 42001, ISO/IEC 27001, NIST AI RMF, EU AI Act | In development |
-| 6 | Reproducibility test | Script that runs the same case several times and measures score variance | In development; not yet run on real models |
+| 6 | [Reproducibility test](tests/reproducibility-test.mjs) | Script that runs the same case several times and measures score variance; three fictional cases in [tests/cases](tests/cases) | **Published** (script and cases); not yet run on real models |
 
 Each piece is added here once I have reviewed it.
 
