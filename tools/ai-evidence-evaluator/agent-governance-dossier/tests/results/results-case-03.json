@@ -1,0 +1,65 @@
+{
+  "summary": {
+    "html_source": "https://d38tr29xjy4yu5.cloudfront.net/tools/ai-evidence-evaluator/index.html",
+    "html_sha256": "8dfeac53058684a608f14542d46c0be1c169e8f71337d43f16a226f101d23dde",
+    "case": "tests/cases/case-03.json",
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v1.1",
+    "date": "2026-11-30",
+    "runs_ok": 5,
+    "runs_requested": 5,
+    "min": 78,
+    "max": 88,
+    "range": 10,
+    "mean": 84.8,
+    "sd": 3.5,
+    "distinct_verdicts": [
+      "Effective",
+      "Partially Effective"
+    ],
+    "verdict_stable": false,
+    "invalid_attempts": 0,
+    "retried_attempts": 1,
+    "pass": false,
+    "models_seen": [
+      "openai/gpt-oss-120b"
+    ]
+  },
+  "runs": [
+    {
+      "score": 86,
+      "verdict": "Effective",
+      "gaps": 3,
+      "critical": 1,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "score": 86,
+      "verdict": "Effective",
+      "gaps": 2,
+      "critical": 0,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "score": 86,
+      "verdict": "Effective",
+      "gaps": 3,
+      "critical": 1,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "score": 78,
+      "verdict": "Partially Effective",
+      "gaps": 5,
+      "critical": 2,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "score": 88,
+      "verdict": "Effective",
+      "gaps": 2,
+      "critical": 0,
+      "model": "openai/gpt-oss-120b"
+    }
+  ]
+}
