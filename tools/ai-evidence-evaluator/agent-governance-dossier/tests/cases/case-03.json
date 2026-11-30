@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "id": "case-03",
+    "intended_rating": "strong",
+    "note": "Author's expectation, not ground truth. FICTIONAL: no real organisation, system or data."
+  },
+  "systemType": "Vendor AI Service",
+  "govFramework": "NIST AI RMF + EU AI Act",
+  "rmfComponent": "Full Cycle",
+  "riskLevel": "High Risk - Annex III",
+  "evidenceType": "Policy & Procedures",
+  "systemDesc": "FICTIONAL EXAMPLE. A regional bank uses a vendor credit-scoring model to evaluate the creditworthiness of individual loan applicants. The model recommends approval or denial; a human underwriter makes every final decision.",
+  "evidence": "FICTIONAL EXAMPLE. A board-approved AI policy defines roles and accountability. The model is in the AI inventory (owner: Head of Credit Risk) with a documented approval. A completed intake form covers data types, affected populations and decision impact. A risk matrix is reviewed quarterly. Fairness testing across protected groups was run before launch and is repeated every six months; findings are tracked to closure. A monitoring dashboard reports accuracy and score drift monthly against defined thresholds. Logs are retained for 24 months. Underwriters are trained and can override any recommendation. The vendor supplied technical documentation and instructions for use, completed the conformity assessment, and the system is registered in the EU database (reference on file)."
+}

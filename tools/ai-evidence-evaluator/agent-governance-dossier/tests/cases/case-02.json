@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "id": "case-02",
+    "intended_rating": "intermediate",
+    "note": "Author's expectation, not ground truth. FICTIONAL: no real organisation, system or data."
+  },
+  "systemType": "Internally Developed Model",
+  "govFramework": "NIST AI RMF + EU AI Act",
+  "rmfComponent": "Full Cycle",
+  "riskLevel": "High Risk - Annex III",
+  "evidenceType": "Risk Assessment",
+  "systemDesc": "FICTIONAL EXAMPLE. A mid-size employer built an internal model that ranks job applicants' CVs. Recruiters receive the ranked list and decide who is interviewed; the model does not reject anyone by itself.",
+  "evidence": "FICTIONAL EXAMPLE. The model is in the AI inventory with a named owner (Head of Talent). A risk assessment from March rates probability and impact for six risks and assigns owners. An intake form describes the data used and the people affected. Selection rates by gender were tested once before launch and have not been repeated. Recruiters can override the ranking, but no training on this has been given. Logs are kept for 12 months. There is no monitoring of score drift. Technical documentation exists but does not describe the training data. Registration in the EU database has not been decided."
+}

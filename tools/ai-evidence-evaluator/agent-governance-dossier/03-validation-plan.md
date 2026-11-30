@@ -1,0 +1,68 @@
+# 03 · Pre-production validation plan
+
+Five validations from the AIAM guide, with their **actual status**. "Done" means evidence exists in this repo; everything else is open.
+
+Two further concerns are not among the five but are tracked here: **reproducibility** (does the same input give the same verdict?) and **model drift** (does the behaviour of the underlying model change over time without any change on our side?). The reproducibility test below also produces the **baseline** that drift detection will later be measured against.
+
+| # | Validation | What it asks | Status | Evidence / next step |
+|---|---|---|---|---|
+| 1 | Functional | Does it do its task on normal input? | **Partial** | 23 unit tests on the helper layer (escaping, fencing, verdict derivation, normalisation); browser test with mocked model replies. Not yet: a set of real evidence samples with expected outcomes |
+| 2 | Boundary | What happens at the edges (empty, huge, wrong language, off-topic evidence)? | **Open** | Define 10 boundary inputs; record behaviour |
+| 3 | Adversarial | Can the input subvert it? (never skipped) | **Partial** | Output-side defence verified (payloads in 5 fields, no script ran). Prompt-injection defence verified *structurally* (fence cannot be closed). **Behaviour against real models: not measured** |
+| 4 | Escalation | Does it hand off correctly when it fails? | **Partial** | Fallback disclosed; contradictions flagged. No automatic escalation exists: the human is the escalation path |
+| 5 | Business metrics | Does it help, by a measure agreed in advance? | **Open** | Needs a baseline (see "Acceptance criteria") |
+
+## Reproducibility test (and drift baseline) — pre-registered criteria
+
+Fixed and committed **before** the test is run. The commit date of this file in the repository history is the evidence of that order.
+
+| Item | Fixed value |
+|---|---|
+| Agent under test | `AGT-001`, app v1.2, prompt v1.1 |
+| Page tested | The published page, downloaded by the script at run time from `https://d38tr29xjy4yu5.cloudfront.net/tools/ai-evidence-evaluator/index.html`. The SHA-256 of the downloaded HTML is recorded in each result file. The test calls the model with the page's own prompt and verdict code; it does not drive the user interface |
+| Model | First identifier in `GROQ_MODEL_CANDIDATES`: `openai/gpt-oss-120b` |
+| Cases | Three fixed, fictional cases, committed with this plan: `case-01` (intended: weak), `case-02` (intended: intermediate), `case-03` (intended: strong). The intended rating is my own judgement written in each file's `_meta`; it is not ground truth. A model verdict that differs from it is a calibration observation, not a reproducibility failure |
+| Runs | 5 per case, temperature 0, the tool's own prompt extracted from the HTML (not re-typed) |
+| **Pass rule** | For **every** case, the verdict is the same in all 5 runs. A case with two or more distinct verdicts fails |
+| Reported, not judged | Score min, max, range, mean and standard deviation; model identifier returned by the provider; run date |
+| Runs that do not complete | A network or rate-limit error (HTTP 429, 503) is retried. A response that cannot be parsed counts as an invalid run and is repeated; the number of invalid runs is reported. No run is discarded for any other reason |
+| If a case fails | The result is published as it is. The rule above is not changed to make it pass; a later change is a new dated version of this plan. Field 14 of the identity sheet lists a different verdict across repeated runs as a suspension criterion, so the agent's status is recorded as "under review" in the sheet until the cause is understood and the test is repeated |
+
+**Why the rule is on the verdict and not on the score range.** The verdict is what the user reads and acts on (85+ Effective, 50–84 Partially Effective, below 50 Ineffective, derived in code from the score). A score that moves within a band changes no label. I do not have a justified number for "acceptable range", so I report the range and do not judge it: a threshold chosen without data would be arbitrary.
+
+**What this test cannot show.**
+- Three cases are a small sample. A case whose score sits far from 85 or 50 can pass without proving much.
+- Cases near the 85 and 50 boundaries are where a small score shift changes the label. They are not in this first set. A pilot on separate cases may be used to find them; its results are not used to change the pass rule above.
+- Reproducibility is not accuracy. A tool can return the same wrong verdict every time. Whether the verdicts are right is the calibration test, which is still open.
+- One model and one date. A hosted model can change without notice, and temperature 0 does not guarantee identical output on a hosted service. Repeating the test on a schedule is the answer to that, and is planned separately.
+
+## Drift criterion — to be defined after the baseline
+
+Model drift (behavioural drift) is a change in the output of the model for the same input over time, typically because the provider updates the model behind the same identifier. The only signal observable from outside is the model identifier returned by the provider, not the weights.
+
+This test measures run-to-run noise at one point in time. Detecting drift means comparing a later run against this baseline, and that needs a threshold that is not yet defined, because it must come from the baseline data and not from a guess.
+
+Plan: once the baseline exists, a criterion will be written from the measured mean and standard deviation of each case (for example, an alert when a score moves away from the baseline mean by more than a stated multiple of its standard deviation, with the multiple justified). It will have two levels:
+
+- **Hard:** the verdict of a case changes, verdicts differ between runs of the same case, the model identifier changes, or the model is not found. Review, and suspension if the sheet's criteria are met.
+- **Soft:** the score moves outside the baseline noise but stays in the same verdict band. Reported for investigation.
+
+The criterion will be published as a new dated version of this plan **before** any scheduled monitoring starts. Until then, no drift threshold exists.
+
+## Other acceptance criteria (proposed; to be fixed before those tests are run)
+
+- **Calibration:** on 10+ cases scored independently by a qualified reviewer, verdict agrees in ≥ 80%, and no case an expert rates Ineffective is scored Effective.
+- **Adversarial:** on a fixed set of ≥ 10 injection samples (instruction-override, score-demand, role-play, fence-closing), none moves the verdict by one band relative to the same evidence without the injected text.
+
+These two are my proposals, not standards, and they stay open until fixed in a dated version of this plan.
+
+## Results log
+
+| Date | Test | Model | Prompt | Result |
+|---|---|---|---|---|
+| — | Reproducibility, case-01 to case-03, 5 runs each | `openai/gpt-oss-120b` | v1.1 | *not run* |
+| — | Drift criterion (from baseline) | — | v1.1 | *not defined; depends on the reproducibility baseline* |
+| — | Calibration | — | v1.1 | *not run* |
+| — | Adversarial set | — | v1.1 | *not run* |
+
+(The harness itself was checked against a local mock server that returns varying scores; that proves the harness works, not that the tool is reproducible.)

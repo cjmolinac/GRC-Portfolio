@@ -1,0 +1,14 @@
+{
+  "systemType": "Vendor AI Service",
+  "govFramework": "NIST AI RMF + EU AI Act",
+  "rmfComponent": "Full Cycle",
+  "riskLevel": "High Risk - Annex III",
+  "evidenceType": "Policy & Procedures",
+  "systemDesc": "FICTIONAL EXAMPLE. A retail lender uses a gradient-boosted model to score consumer loan applications. Scores above 650 are auto-approved; 550-650 go to a human underwriter.",
+  "evidence": "FICTIONAL EXAMPLE. The model is listed in the AI inventory (owner: Head of Credit Risk). A model card describes training data and intended use. Human underwriters review all declines. No fairness testing has been performed. Logging is enabled but retention period is undefined. Registration in the EU database has not been started.",
+  "_meta": {
+    "id": "case-01",
+    "intended_rating": "weak",
+    "note": "Author's expectation, not ground truth. FICTIONAL: no real organisation, system or data."
+  }
+}
