@@ -1,6 +1,6 @@
 # 03 · Pre-production validation plan
 
-**Plan version 1.1 · 2026-11-30.** Version 1.0 (same day) fixed the criteria before any run; its commit is the evidence of order. Version 1.1 adds the results of the first run and the notes below. **No criterion was changed** in 1.1.
+**Plan version 1.2 · 2026-12-01.** Version 1.0 (same day) fixed the criteria before any run; its commit is the evidence of order. Version 1.1 adds the results of the first run and the notes below. **No criterion was changed** in 1.1. Version 1.2 adds an observation phase of scheduled monitoring, fixed before it starts. It changes one earlier statement (see "Drift criterion") and leaves the registered reproducibility criteria and results unchanged.
 
 Five validations from the AIAM guide, with their **actual status**. "Done" means evidence exists in this repo; everything else is open.
 
@@ -49,7 +49,28 @@ Plan: once the baseline exists, a criterion will be written from the measured me
 - **Hard:** the verdict of a case changes, verdicts differ between runs of the same case, the model identifier changes, or the model is not found. Review, and suspension if the sheet's criteria are met.
 - **Soft:** the score moves outside the baseline noise but stays in the same verdict band. Reported for investigation.
 
-The criterion will be published as a new dated version of this plan **before** any scheduled monitoring starts. Until then, no drift threshold exists.
+**Changed in 1.2.** Versions 1.0 and 1.1 said this criterion would be published before any scheduled monitoring starts. Setting a score threshold needs more data than one test provides, so monitoring starts first, in the observation phase below, without a score threshold. The soft level stays undefined until a later dated version, and no score movement is judged against a threshold before then.
+
+## Scheduled monitoring: observation phase (fixed before it starts)
+
+**Purpose.** To record how the agent behaves over time and to learn more about the verdict changes. It is a detection activity: it does not reduce the variation and is not a pass/fail test.
+
+| Item | Fixed value |
+|---|---|
+| Monitor | `AGT-002`, an automated scheduled job (planned: AWS Lambda). Not yet built |
+| Schedule | Monday `case-01`, Tuesday `case-02`, Wednesday `case-03`; 2:00 p.m., time zone `America/New_York` |
+| Runs | 5 per case per day |
+| Model and settings | `openai/gpt-oss-120b`, temperature 0, prompt extracted from the published page; same case files, unchanged |
+| Recorded for every run | Full model response, score, verdict, gaps with severity, model identifier returned, date and time, page SHA-256, invalid and retried attempts |
+| Runs that do not complete | Retried as in the registered test. A run or a day still missing is reported as missing; it is not made up on another day, and no recorded result is replaced or deleted |
+| Immediate alert | Any `case-01` run with a verdict other than Ineffective; the model identifier returned differs from the one requested; the model is not found; the execution fails or ends with fewer than 5 completed runs |
+| Weekly summary | Sent on Wednesday after the `case-03` run: for each case, scores, verdicts, number of critical gaps, missing runs, and any change of page SHA-256 or model identifier |
+| First review point | After 8 weeks of monitoring (up to 40 runs per case). The number is a practical choice, not a statistical calculation. The review decides whether the data supports a score threshold |
+| Publication | All results of the period, including failures and gaps in the data, are published in this repository no later than the review |
+
+**Reference verdicts.** Changes are described against the first test: `case-01` Ineffective (5 of 5). `case-02` and `case-03` returned two different verdicts (mostly Partially Effective and Effective respectively), so repeated changes in these two are expected; they are recorded and reported in the weekly summary.
+
+**Effect on status.** The registered result (FAIL) and the "under review" status do not change. Monitoring results are not pooled with the registered runs and do not by themselves end the review.
 
 ## Other acceptance criteria (proposed; to be fixed before those tests are run)
 
@@ -66,6 +87,7 @@ These two are my proposals, not standards, and they stay open until fixed in a d
 | 2026-11-30 | Reproducibility, case-02, 4 of 5 runs completed ([result](tests/results/results-case-02.json)) | `openai/gpt-oss-120b` | v1.1 | **FAIL.** Partially Effective in 3 runs, Ineffective in 1. Scores 58, 55, 56, 44 (range 14, mean 53.3, SD 5.4). Run 5 did not complete (see note A); the failure does not depend on it |
 | 2026-11-30 | Reproducibility, case-03, 5 runs ([result](tests/results/results-case-03.json)) | `openai/gpt-oss-120b` | v1.1 | **FAIL.** Effective in 4 runs, Partially Effective in 1. Scores 86, 86, 86, 78, 88 (range 10, mean 84.8, SD 3.5) |
 | 2026-11-30 | **Reproducibility, overall** | `openai/gpt-oss-120b` | v1.1 | **FAIL** (2 of 3 cases). The same page version was tested each time (SHA-256 `8dfeac53…` in all three result files). Agent status: under review (identity sheet, field 14) |
+| — | Scheduled monitoring, observation phase | `openai/gpt-oss-120b` | v1.1 | *not started* |
 | — | Drift criterion (from baseline) | — | v1.1 | *not defined; depends on the reproducibility baseline* |
 | — | Calibration | — | v1.1 | *not run* |
 | — | Adversarial set | — | v1.1 | *not run* |
