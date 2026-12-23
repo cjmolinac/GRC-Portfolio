@@ -1,0 +1,59 @@
+{
+  "bom_format": "AI-BOM-Lite",
+  "bom_version": "1.0",
+  "generated_at": "2026-12-23",
+  "asset_id": "AGT-001",
+  "name": "GRC AI Evidence Evaluator",
+  "app_version": "1.2",
+  "prompt_version": "v1.1",
+  "owner": "Carlos J. Molina",
+  "status": "under_review",
+  "autonomy_level": "Level 2 - Automation (advisory only)",
+  "url": "https://d38tr29xjy4yu5.cloudfront.net/tools/ai-evidence-evaluator/index.html",
+  "components": [
+    {
+      "type": "hosted_frontend",
+      "provider": "AWS CloudFront",
+      "artifact": "tools/ai-evidence-evaluator/index.html",
+      "controls": [
+        "Strict CSP (connect-src https://api.groq.com)",
+        "No localStorage/sessionStorage"
+      ]
+    },
+    {
+      "type": "inference_api",
+      "provider": "Groq",
+      "endpoint": "https://api.groq.com/openai/v1/chat/completions",
+      "auth_model": "User-supplied API key held in memory only",
+      "sla_documented": false,
+      "dpa_documented": false,
+      "zero_retention_verified": false
+    },
+    {
+      "type": "foundation_model",
+      "role": "primary",
+      "model_id": "openai/gpt-oss-120b",
+      "parameters": { "temperature": 0.0, "max_tokens_runtime": 2048 }
+    },
+    {
+      "type": "foundation_model",
+      "role": "fallback",
+      "model_id": "openai/gpt-oss-20b",
+      "trigger": "HTTP 404 or decommission/access error; retries exhausted on 429/503"
+    },
+    {
+      "type": "system_prompt",
+      "version": "v1.1",
+      "scoring_rubric_included": false
+    }
+  ],
+  "retired_components": [
+    {
+      "type": "foundation_model",
+      "model_id": "llama-3.3-70b-versatile",
+      "reason": "Provider shutdown (2026-08-16)",
+      "removed_in": "app v1.2 / sheet v1.1"
+    }
+  ],
+  "risk_register_refs": ["R-001"]
+}
